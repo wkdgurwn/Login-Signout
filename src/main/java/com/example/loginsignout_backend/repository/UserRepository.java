@@ -1,0 +1,13 @@
+package com.example.loginsignout_backend.repository;
+
+import com.example.loginsignout_backend.domain.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+    boolean exitsByUsername(String username);
+    boolean exitsByemail(String email);
+    Optional<User> findByUsername(String username);
+}
+

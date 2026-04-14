@@ -22,11 +22,11 @@ public class UserService {
     }
 
     public Long signup(SignupRequest request) {
-        if (userRepository.exitsByUsername(request.getUsername())) {
+        if (userRepository.existsByUsername(request.getUsername())) {
             throw new IllegalArgumentException("이미 사용중인 username입니다.");
         }
 
-        if (userRepository.exitsByemail(request.getEmail())) {
+        if (userRepository.existsByemail(request.getEmail())) {
             throw new IllegalArgumentException("이미 사용 중인 email입니다.");
         }
 

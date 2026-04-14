@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>내 정보</title>
+</head>
+<body>
+<h1>내 정보</h1>
+
+<button onclick="loadMyInfo()">내 정보 불러오기</button>
+<button onclick="logout()">로그아웃</button>
+
+<p id="result"></p>
+
+<script>
+    async function loadMyInfo() {
+        const response = await fetch("/api/users/me", {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            console.log(data);
+            document.getElementById("result").innerText =
+                `로그인 사용자: ${data.username}`;
+        } else {
+            document.getElementById("result").innerText =
+                "로그인이 필요합니다.";
+        }
+    }
+
+    async function logout() {
+        const response = await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "include"
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            alert(data.message);
+            location.href = "/login.html";
+        } else {
+            alert("로그아웃 실패");
+        }
+    }
+</script>
+</body>
+</html>

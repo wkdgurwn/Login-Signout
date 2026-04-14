@@ -31,7 +31,17 @@ public class SecurityConfig {
                 .httpBasic(Customizer.withDefaults())
                 .formLogin(form -> form.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/signup", "/api/auth/login").permitAll()
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/signup.html",
+                                "/login.html",
+                                "/me.html",
+                                "/css/**",
+                                "/js/**",
+                                "/api/auth/signup",
+                                "/api/auth/login"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 );
         return http.build();

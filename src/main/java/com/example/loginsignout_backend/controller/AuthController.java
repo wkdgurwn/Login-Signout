@@ -4,35 +4,42 @@ import com.example.loginsignout_backend.dto.SignupRequest;
 import com.example.loginsignout_backend.dto.LoginRequest;
 import com.example.loginsignout_backend.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.*;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter;
+
+import java.util.Map;
+
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
-    private final HttpRequestHandlerAdapter httpRequestHandlerAdapter;
 
     public AuthController(UserService userService,
-                          AuthenticationManager authenticationManager, HttpRequestHandlerAdapter httpRequestHandlerAdapter) {
+                          AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
-        this.httpRequestHandlerAdapter = httpRequestHandlerAdapter;
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<String> signup(@RequestBody SignupRequest request) {
+    public ResponseEntity<?> signup(@RequestBody SignupRequest request) {
         Long userId = userService.signup(request);
-        return ResponseEntity.ok("회원가입 완료. userId =" + userId);
+        return ResponseEntity.ok(Map.of(
+                "message","회원가입 완료",
+                "userId", userId
+        ));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody LoginRequest request,
-                                        HttpServletRequest httpServletRequest) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest request,
+                                   HttpServletRequest httpServletRequest, HttpSession httpSession) {
         Authentication authentication =
                 authenticationManager.authenticate(
                         new UsernamePasswordAuthenticationToken(
@@ -41,8 +48,29 @@ public class AuthController {
                         )
                 );
 
-        httpServletRequest.getSession(true);
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(authentication);
+        SecurityContextHolder.setContext(context);
 
-        return ResponseEntity.ok("로그인 성공: " + authentication.getName());
+        httpServletRequest.getSession(true);
+        httpSession.setAttribute("SPRING_SECURITY_CONTEXT", context);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "로그인 성공",
+                "username", authentication.getName()
+        ));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+
+        if (session != null) {
+            session.invalidate();
+        }
+
+        SecurityContextHolder.clearContext();
+
+        return ResponseEntity.ok(Map.of("message", "로그아웃 완료"));
     }
 }
